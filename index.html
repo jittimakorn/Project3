@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Business Intelligence — GMM Grammy Ticket System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{
+  --bg:#F7F6F2;--surface:#FFFFFF;--surface2:#EFEDE8;--surface3:#E8E6E0;
+  --border:#DDD9D0;--border2:#C8C4BA;
+  --accent:#C8392B;--accent-lt:#FDF0EE;
+  --blue:#1652A8;--blue-lt:#EBF2FD;
+  --green:#156B3A;--green-lt:#E8F7EF;
+  --amber:#7A4F00;--amber-lt:#FDF5E3;
+  --text:#18180F;--text2:#706E68;--text3:#A8A69F;
+  --sans:'DM Sans',sans-serif;--mono:'DM Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh}
+
+.topbar{background:var(--surface);border-bottom:2px solid var(--accent);padding:14px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.badge{background:var(--accent);color:#fff;font-size:10px;font-weight:600;padding:4px 10px;border-radius:4px;letter-spacing:1.5px}
+.topbar-title{font-size:15px;font-weight:600;margin-left:12px}
+.topbar-sub{font-size:11px;color:var(--text2);font-family:var(--mono);margin-left:12px}
+.topbar-left{display:flex;align-items:center}
+.filter-row{display:flex;gap:8px;align-items:center}
+.filter-btn{font-size:11px;padding:5px 12px;border-radius:4px;border:1px solid var(--border2);background:var(--surface2);color:var(--text2);cursor:pointer;font-family:var(--mono)}
+.filter-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+.page{padding:24px 32px;max-width:1300px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.section-label{font-size:10px;font-weight:600;letter-spacing:2px;color:var(--text3);text-transform:uppercase;font-family:var(--mono);margin-bottom:10px}
+
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:18px 20px;border-top:3px solid transparent}
+.kpi-label{font-size:11px;color:var(--text2);font-family:var(--mono);margin-bottom:8px}
+.kpi-num{font-size:26px;font-weight:600;letter-spacing:-0.5px}
+.kpi-delta{font-size:11px;margin-top:6px;font-family:var(--mono)}
+.up{color:var(--green)}.down{color:var(--accent)}
+
+.main-row{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:20px}
+.card-title{font-size:12px;font-weight:500;color:var(--text2);font-family:var(--mono);letter-spacing:0.5px;margin-bottom:16px;text-transform:uppercase}
+.card-num{font-size:28px;font-weight:600;letter-spacing:-1px;margin-bottom:4px}
+.card-sub{font-size:11px;color:var(--text2);font-family:var(--mono)}
+
+.leg{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2);font-family:var(--mono)}
+.leg-sq{width:10px;height:10px;border-radius:2px}
+
+.event-table{width:100%;border-collapse:collapse;font-size:12px}
+.event-table th{font-size:10px;font-family:var(--mono);color:var(--text3);text-align:left;padding:8px 12px;border-bottom:1px solid var(--border2);background:var(--surface2);text-transform:uppercase;letter-spacing:0.8px}
+.event-table td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+.event-table tr:last-child td{border-bottom:none}
+.progress-wrap{width:120px}
+.prog-bg{height:5px;background:var(--surface3);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;transition:width 1s ease}
+
+.pipeline-wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.pipe-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px}
+.pipe-head{font-size:10px;font-family:var(--mono);letter-spacing:1.5px;text-transform:uppercase;font-weight:600;margin-bottom:10px}
+.pipe-item{font-size:11px;color:var(--text2);line-height:2;display:flex;align-items:center;gap:6px}
+.pipe-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+
+.exec-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.exec-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px}
+.exec-icon{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:12px}
+.exec-title{font-size:13px;font-weight:600;margin-bottom:6px}
+.exec-body{font-size:11px;color:var(--text2);line-height:1.7}
+
+.footer{padding:16px 32px;border-top:1px solid var(--border);display:flex;justify-content:space-between}
+.footer-text{font-size:11px;color:var(--text3);font-family:var(--mono)}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <span class="badge">BI</span>
+    <span class="topbar-title">Business Intelligence Dashboard</span>
+    <span class="topbar-sub">GMM Grammy · Ticket Membership System</span>
+  </div>
+  <div class="filter-row">
+    <button class="filter-btn active" onclick="setRange(this,'mtd')">MTD</button>
+    <button class="filter-btn" onclick="setRange(this,'qtd')">QTD</button>
+    <button class="filter-btn" onclick="setRange(this,'ytd')">YTD</button>
+  </div>
+</div>
+
+<div class="page">
+
+  <div>
+    <div class="section-label">Executive KPI Summary</div>
+    <div class="kpi-row">
+      <div class="kpi" style="border-top-color:var(--accent)">
+        <div class="kpi-label">Revenue (THB)</div>
+        <div class="kpi-num" id="kpi-rev">฿4.2M</div>
+        <div class="kpi-delta up" id="kpi-rev-d">↑ +22% YoY</div>
+      </div>
+      <div class="kpi" style="border-top-color:var(--blue)">
+        <div class="kpi-label">Tickets sold</div>
+        <div class="kpi-num" id="kpi-tix">24,810</div>
+        <div class="kpi-delta up" id="kpi-tix-d">↑ +12% MoM</div>
+      </div>
+      <div class="kpi" style="border-top-color:var(--green)">
+        <div class="kpi-label">Customer satisfaction</div>
+        <div class="kpi-num" id="kpi-sat">4.7 / 5</div>
+        <div class="kpi-delta up" id="kpi-sat-d">↑ +0.4 vs system เดิม</div>
+      </div>
+      <div class="kpi" style="border-top-color:var(--amber)">
+        <div class="kpi-label">Market share (TH)</div>
+        <div class="kpi-num" id="kpi-share">38%</div>
+        <div class="kpi-delta up" id="kpi-share-d">↑ +6pp ปีนี้</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-row">
+    <div class="card">
+      <div class="card-title">Monthly revenue — 2025 vs 2024</div>
+      <div class="leg">
+        <span class="leg-item"><span class="leg-sq" style="background:var(--accent)"></span>2025</span>
+        <span class="leg-item"><span class="leg-sq" style="background:var(--border2)"></span>2024</span>
+      </div>
+      <div style="position:relative;height:220px">
+        <canvas id="ch-rev" role="img" aria-label="Bar chart monthly revenue comparison 2025 vs 2024 in THB millions">Monthly revenue from January to December comparing 2024 and 2025</canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">KPI Scorecard — Actual vs Target</div>
+      <div class="leg">
+        <span class="leg-item"><span class="leg-sq" style="background:var(--accent)"></span>Actual</span>
+        <span class="leg-item"><span class="leg-sq" style="background:var(--border2)"></span>Target</span>
+      </div>
+      <div style="position:relative;height:220px">
+        <canvas id="ch-radar" role="img" aria-label="Radar chart KPI scorecard comparing actual performance vs targets across 5 dimensions">KPI scorecard: Revenue, Bot Prevention, Conversion, Satisfaction, Market Share</canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Concert sell-through rate — daily progression</div>
+    <div class="leg">
+      <span class="leg-item"><span class="leg-sq" style="background:var(--accent)"></span>GMMY Mega Concert</span>
+      <span class="leg-item"><span class="leg-sq" style="background:var(--blue)"></span>Bodyslam Tour 2026</span>
+      <span class="leg-item"><span class="leg-sq" style="background:var(--amber)"></span>Palaphol Live</span>
+    </div>
+    <div style="position:relative;height:160px">
+      <canvas id="ch-events" role="img" aria-label="Line chart daily sell-through rate for 3 concerts over 14 days">Daily ticket sell-through rate progression over 14 days for 3 concerts</canvas>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-label">Concert Performance Table</div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <table class="event-table">
+        <thead>
+          <tr><th>Concert</th><th>Venue</th><th>Date</th><th>Tickets sold</th><th>Revenue</th><th>Bot blocked</th><th>Sell-through</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-weight:500">GMMY Mega Concert 2025</td>
+            <td style="color:var(--text2)">Impact Arena</td>
+            <td style="font-family:var(--mono);font-size:11px">15 ธ.ค. 2025</td>
+            <td style="font-family:var(--mono)">8,400 / 10,000</td>
+            <td style="font-family:var(--mono);color:var(--green)">฿12.6M</td>
+            <td style="font-family:var(--mono);color:var(--accent)">342</td>
+            <td><div class="progress-wrap"><div class="prog-bg"><div class="prog-fill" style="width:84%;background:var(--accent)"></div></div><div style="font-size:10px;font-family:var(--mono);margin-top:3px;color:var(--text2)">84%</div></div></td>
+          </tr>
+          <tr>
+            <td style="font-weight:500">Bodyslam Tour 2026</td>
+            <td style="color:var(--text2)">Thunder Dome</td>
+            <td style="font-family:var(--mono);font-size:11px">3 ก.พ. 2026</td>
+            <td style="font-family:var(--mono)">5,200 / 8,000</td>
+            <td style="font-family:var(--mono);color:var(--green)">฿11.4M</td>
+            <td style="font-family:var(--mono);color:var(--accent)">218</td>
+            <td><div class="progress-wrap"><div class="prog-bg"><div class="prog-fill" style="width:65%;background:var(--blue)"></div></div><div style="font-size:10px;font-family:var(--mono);margin-top:3px;color:var(--text2)">65%</div></div></td>
+          </tr>
+          <tr>
+            <td style="font-weight:500">Palaphol Live in Bangkok</td>
+            <td style="color:var(--text2)">MCC Hall</td>
+            <td style="font-family:var(--mono);font-size:11px">28 ก.พ. 2026</td>
+            <td style="font-family:var(--mono)">2,800 / 3,000</td>
+            <td style="font-family:var(--mono);color:var(--green)">฿9.8M</td>
+            <td style="font-family:var(--mono);color:var(--accent)">124</td>
+            <td><div class="progress-wrap"><div class="prog-bg"><div class="prog-fill" style="width:93%;background:var(--amber)"></div></div><div style="font-size:10px;font-family:var(--mono);margin-top:3px;color:var(--text2)">93%</div></div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-label">BI Data Pipeline — Source to Stakeholder</div>
+    <div class="pipeline-wrap">
+      <div class="pipe-card" style="border-top:3px solid var(--accent)">
+        <div class="pipe-head" style="color:var(--accent)">Data Sources</div>
+        <div class="pipe-item"><div class="pipe-dot" style="background:var(--accent)"></div>Member DB</div>
+        <div class="pipe-item"><div class="pipe-dot" style="background:var(--accent)"></div>Transaction log</div>
+        <div class="pipe-item"><div class="pipe-dot" style="background:var(--accent)"></div>Queue log</div>
+        <div class="pipe-item"><div class="pipe-dot" style="background:var(--accent)"></div>Anti-bot log</div>
+        <div class="pipe-item"><div class="pipe-dot" style="background:var(--accent)"></div>Entry scan log</div>
+      </div>
+      <div class="pipe-card" style="border-top:3px solid var(--blue)">
+        <div class="pipe-head" style="color:var(--blue)">ETL / Pipeline</div>
+        <div class="pipe-item"><div class="pipe-dot" style="background:var(--blue)"></div>dbt transform</div>
+        <div class="pipe-item"><div class="pipe-dot" style="background:var(--blue)"></div>Airflow schedule</div>
+        <div class="pipe-item"><div class="pipe-dot" style="background:var(--blue)"></div>Snowflake / BQ</div>
+        <div class="pipe-item"><div class="pipe-dot" style="background:var(--blue)"></div>Data quality checks</div>
+        <div class="pipe-item"><div class="pipe-dot" style="background:var(--blue)"></div>PII masking</div>
+      </div>
+      <div class="pipe-card" style="border-top:3px solid var(--green)">
+        <div class="pipe-head" style="color:var(--green)">BI Layer</div>
+        <div class="pipe-item"><div class="pipe-dot" style="background:var(--green)"></div>Power BI / Looker</div>
+        <div class="pipe-item"><div class="pipe-dot" style="background:var(--green)"></div>KPI dashboard</div>
+        <div class="pipe-item"><div class="pipe-dot" style="background:var(--green)"></div>Executive report</div>
+        <div class="pipe-item"><div class="pipe-dot" style="background:var(--green)"></div>Anomaly alert</div>
+        <div class="pipe-item"><div class="pipe-dot" style="background:var(--green)"></div>Self-serve analytics</div>
+      </div>
+      <div class="pipe-card" style="border-top:3px solid var(--amber)">
+        <div class="pipe-head" style="color:var(--amber)">Consumers</div>
+        <div class="pipe-item"><div class="pipe-dot" style="background:var(--amber)"></div>C-level executives</div>
+        <div class="pipe-item"><div class="pipe-dot" style="background:var(--amber)"></div>Ops team</div>
+        <div class="pipe-item"><div class="pipe-dot" style="background:var(--amber)"></div>Marketing team</div>
+        <div class="pipe-item"><div class="pipe-dot" style="background:var(--amber)"></div>Thai Ticket Major</div>
+        <div class="pipe-item"><div class="pipe-dot" style="background:var(--amber)"></div>Promoters</div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-label">Executive Insight Cards</div>
+    <div class="exec-row">
+      <div class="exec-card">
+        <div class="exec-icon" style="background:var(--accent-lt)">📈</div>
+        <div class="exec-title">Revenue Growth</div>
+        <div class="exec-body">รายได้เติบโต 22% YoY หลังเปิดตัวระบบ Membership ที่ป้องกัน scalper ส่งผลให้แฟนจริงซื้อบัตรตรงมากขึ้น และลด refund request</div>
+      </div>
+      <div class="exec-card">
+        <div class="exec-icon" style="background:var(--blue-lt)">🛡</div>
+        <div class="exec-title">Anti-Bot Effectiveness</div>
+        <div class="exec-body">บล็อก bot ได้ 97% ของทราฟิกที่ต้องสงสัย ลดการกว้านซื้อจาก scalper ลงอย่างมีนัยสำคัญ ส่งผลให้ sell-through rate ของแฟนจริงขึ้นจาก 30% เป็น 95%</div>
+      </div>
+      <div class="exec-card">
+        <div class="exec-icon" style="background:var(--green-lt)">⭐</div>
+        <div class="exec-title">Customer Satisfaction</div>
+        <div class="exec-body">คะแนน satisfaction ขึ้นจาก 3.1 เป็น 4.7/5 เนื่องจาก virtual queue ที่ยุติธรรม และการยืนยันตัวตนที่ไม่มีช่องโหว่ ลดข้อร้องเรียนลง 68%</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <span class="footer-text">03_business_intelligence.html · GMM Grammy Ticket Membership System</span>
+  <span class="footer-text">Business Intelligence Model · 2025</span>
+</div>
+
+<script>
+function setRange(btn, range) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const data = {
+    mtd: { rev:'฿4.2M', revD:'↑ +22% YoY', tix:'24,810', tixD:'↑ +12% MoM', sat:'4.7 / 5', satD:'↑ +0.4 vs เดิม', share:'38%', shareD:'↑ +6pp ปีนี้' },
+    qtd: { rev:'฿11.8M', revD:'↑ +18% YoY', tix:'68,400', tixD:'↑ +9% QoQ', sat:'4.6 / 5', satD:'↑ +0.3 vs เดิม', share:'36%', shareD:'↑ +4pp' },
+    ytd: { rev:'฿34.2M', revD:'↑ +31% YoY', tix:'198,000', tixD:'↑ +24% YoY', sat:'4.7 / 5', satD:'↑ +0.5 vs เดิม', share:'38%', shareD:'↑ +9pp' }
+  };
+  const d = data[range];
+  document.getElementById('kpi-rev').textContent = d.rev;
+  document.getElementById('kpi-rev-d').textContent = d.revD;
+  document.getElementById('kpi-tix').textContent = d.tix;
+  document.getElementById('kpi-tix-d').textContent = d.tixD;
+  document.getElementById('kpi-sat').textContent = d.sat;
+  document.getElementById('kpi-sat-d').textContent = d.satD;
+  document.getElementById('kpi-share').textContent = d.share;
+  document.getElementById('kpi-share-d').textContent = d.shareD;
+}
+
+new Chart(document.getElementById('ch-rev'),{type:'bar',data:{labels:['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'],datasets:[{label:'2025',data:[2.1,1.8,2.5,1.9,2.3,2.8,3.1,2.7,3.5,3.2,3.8,4.2],backgroundColor:'rgba(200,57,43,0.75)',borderSkipped:false,borderRadius:3},{label:'2024',type:'line',data:[1.5,1.4,1.9,1.6,1.8,2.1,2.3,2.0,2.6,2.4,2.9,3.1],borderColor:'#C8C4BA',borderDash:[5,3],borderWidth:2,pointRadius:2,pointBackgroundColor:'#C8C4BA',backgroundColor:'transparent'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#A8A69F',font:{family:'DM Mono',size:10}},grid:{display:false}},y:{ticks:{color:'#A8A69F',font:{family:'DM Mono',size:10},callback:v=>'฿'+v+'M'},grid:{color:'rgba(0,0,0,0.05)'}}}}});
+
+new Chart(document.getElementById('ch-radar'),{type:'radar',data:{labels:['Revenue','Bot prevention','Conversion','Satisfaction','Market share'],datasets:[{label:'Actual',data:[84,97,68,94,76],borderColor:'#C8392B',backgroundColor:'rgba(200,57,43,0.12)',borderWidth:2,pointRadius:3,pointBackgroundColor:'#C8392B'},{label:'Target',data:[90,95,75,90,80],borderColor:'#C8C4BA',borderDash:[4,3],backgroundColor:'rgba(200,196,186,0.06)',borderWidth:1.5,pointRadius:2,pointBackgroundColor:'#C8C4BA'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{r:{ticks:{display:false},grid:{color:'rgba(0,0,0,0.07)'},pointLabels:{color:'#706E68',font:{family:'DM Mono',size:10}},min:0,max:100}}}});
+
+const days=[...Array(14)].map((_,i)=>'D'+(i+1));
+new Chart(document.getElementById('ch-events'),{type:'line',data:{labels:days,datasets:[{label:'GMMY',data:[10,22,35,48,58,65,70,75,78,80,82,83,84,84],borderColor:'#C8392B',backgroundColor:'transparent',borderWidth:2.5,pointRadius:2,tension:0.3},{label:'Bodyslam',data:[8,15,25,34,44,50,55,60,63,64,65,65,65,65],borderColor:'#1652A8',borderDash:[5,3],backgroundColor:'transparent',borderWidth:2,pointRadius:2,tension:0.3},{label:'Palaphol',data:[20,42,60,75,83,88,91,93,93,93,93,93,93,93],borderColor:'#7A4F00',backgroundColor:'transparent',borderWidth:2,pointRadius:2,tension:0.3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#A8A69F',font:{family:'DM Mono',size:10}},grid:{display:false}},y:{ticks:{color:'#A8A69F',font:{family:'DM Mono',size:10},callback:v=>v+'%'},max:100,grid:{color:'rgba(0,0,0,0.05)'}}}}});
+</script>
+</body>
+</html>
